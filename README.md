@@ -568,8 +568,8 @@ All REST responses use the envelope format:
 
 ### Prerequisites
 
-- Node.js 18+
-- Python 3.9+
+- Node.js 22 (22.12+)
+- Python 3.12 (matches CI)
 - Git
 - PostgreSQL 13+ (optional — SQLite is used by default for local dev)
 
@@ -584,8 +584,9 @@ python -m venv .venv
 
 pip install -r requirements.txt
 
-cp .env.example .env
-# Edit .env — at minimum set DATABASE_URL and JWT_SECRET
+# Local development defaults use SQLite; optionally create a private .env
+# to override DATABASE_URL and JWT_SECRET. Never commit production credentials.
+# For PostgreSQL, run the migration command below with your local database URL.
 
 alembic upgrade head            # PostgreSQL only; SQLite auto-initialises
 
@@ -599,8 +600,7 @@ API docs: `http://localhost:8000/docs`
 ```bash
 cd frontend
 
-npm install
-cp .env.example .env
+npm ci
 
 npm run dev
 ```
@@ -669,6 +669,13 @@ cd frontend
 npm test
 npm run test:watch
 ```
+
+
+### Pull-request verification
+
+The [Verify SLAB workflow](.github/workflows/verify.yml) runs the backend pytest suite against an isolated SQLite database with mock payments and runs the frontend Vitest suite plus the TypeScript/Vite production build. It runs on pull requests and pushes to `main`; it only reads repository contents and does not deploy, access the hosted database or require payment credentials.
+
+The frontend smoke tests exercise the real application shell and unauthenticated routing. MapLibre's GPU rendering boundary is replaced in jsdom, which has no WebGL2 context; live map rendering and external integrations still require browser/manual validation.
 
 Manual test cases:
 - Customer: browse ? book ? pay ? track ? receive PIN
